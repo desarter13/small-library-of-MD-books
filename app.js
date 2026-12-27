@@ -91,7 +91,7 @@ function updateProgress(){
  hs.forEach(function(h){if(h.getBoundingClientRect().top<140)current=h.id;});
  document.querySelectorAll('#reader-toc a').forEach(function(a){a.classList.toggle('active',!!current&&a.hash==='#'+current);});
 }
-grid.addEventListener('click',function(e){var b=e.target.closest('[data-open-book]');if(b)openBook(b.getAttribute('data-open-book'));});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-open-book]');if(!b)return;e.preventDefault();openBook(b.getAttribute('data-open-book'));});
 search.addEventListener('input',render);
 document.getElementById('clear-search').addEventListener('click',function(){search.value='';render();search.focus();});
 document.getElementById('back-to-library').addEventListener('click',function(){location.hash='';});
