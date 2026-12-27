@@ -17,7 +17,7 @@ function render(){
   return'<article class="book-card"><div class="cover-area"><div class="cover-book"><div class="cover-kicker">ПОЛКА · КОЛЛЕКЦИЯ</div><div class="cover-title">'+title+'</div><div class="cover-author">'+author+'</div></div></div><div class="book-card-body"><div class="book-category">'+category+year+'</div><h3>'+title+'</h3><p class="book-author">'+author+'</p><p class="book-description">'+desc+'</p><div class="book-card-actions"><a class="read-button" href="#read/'+encodeURIComponent(b.id)+'">Читать книгу →</a><a class="download-link" href="'+url+'" download>Скачать .md ↓</a></div></div></article>';
  }).join('');
 }
-async function loadFallback(){
+function loadFallback(){
  var fallbackBooks=[
   {id:'domashnyaya-tserkov',title:'Домашняя церковь, исполняющая волю Бога',author:'Чхе Ён Ги',year:2010,description:'Книга о библейских основаниях домашней церкви, её жизни, служении и ученичестве.',category:'Экклесиология',file_path:'books/domashnyaya-tserkov/book.md'},
   {id:'vvedenie-v-biblejskuyu-ekzegetiku',title:'Введение в библейскую экзегетику',author:'Андрей Десницкий',year:2011,description:'Введение в методы и принципы библейской экзегетики.',category:'Библеистика',file_path:'books/vvedenie-v-biblejskuyu-ekzegetiku/book.md'},
@@ -26,25 +26,34 @@ async function loadFallback(){
   {id:'novyy-zavet-i-narod-bozhiy',title:'Новый Завет и народ Божий',author:'Н. Т. Райт',description:'Исследование исторического, общественного и богословского контекста Нового Завета и палестинского иудаизма.',category:'Библеистика',file_path:'books/novyy-zavet-i-narod-bozhiy/book.md'},
   {id:'sovremennyy-bibleyskiy-perevod',title:'Современный библейский перевод: теория и методология',author:'Андрей Десницкий',year:2015,description:'Исследование теории и методологии современного библейского перевода.',category:'Библеистика',file_path:'books/Современный библейский перевод теория и методология/book.md'}
  ];
- try{
-  var response=await fetch(new URL('data/books.json',document.baseURI).href,{cache:'no-store'});
-  if(!response.ok)throw new Error('HTTP '+response.status);
-  var loaded=await response.json();
-  if(!Array.isArray(loaded)||!loaded.length)throw new Error('Каталог пуст');
-  books=loaded.filter(function(b){return b&&b.id&&b.title&&b.file_path&&b.is_published!==false;});
-  if(!books.length)throw new Error('В каталоге нет опубликованных книг');
-  document.getElementById('catalog-status').textContent='Каталог загружен.';
- }catch(e){
-  books=fallbackBooks;
-  document.getElementById('catalog-status').textContent='Резервный каталог: '+fallbackBooks.length+' книг. Основной каталог временно недоступен.';
-  console.error('Не удалось загрузить data/books.json:',e);
- }
- render();route();
+ // Показываем резервный каталог немедленно: открытие книги не зависит
+ // от скорости ответа GitHub Pages при загрузке data/books.json.
+ books=fallbackBooks;
+ document.getElementById('catalog-status').textContent='Загружаем каталог…';
+ render();
+ route();
+ var controller=window.AbortController?new AbortController():null;
+ var timeout=controller?setTimeout(function(){controller.abort();},10000):null;
+ fetch(new URL('data/books.json',document.baseURI).href,{cache:'no-store',signal:controller?controller.signal:undefined})
+  .then(function(response){if(!response.ok)throw new Error('HTTP '+response.status);return response.json();})
+  .then(function(loaded){
+   if(!Array.isArray(loaded)||!loaded.length)throw new Error('Каталог пуст');
+   var actual=loaded.filter(function(b){return b&&b.id&&b.title&&b.file_path&&b.is_published!==false;});
+   if(!actual.length)throw new Error('В каталоге нет опубликованных книг');
+   books=actual;
+   document.getElementById('catalog-status').textContent='Каталог загружен.';
+   render();
+   route();
+  })
+  .catch(function(e){
+   document.getElementById('catalog-status').textContent='Резервный каталог: '+fallbackBooks.length+' книг.';
+   console.warn('Используется резервный каталог:',e);
+  })
+  .finally(function(){if(timeout)clearTimeout(timeout);});
 }
-async function loadBooks(){
- // GitHub JSON is the canonical catalogue. Load it directly so a remote
- // Supabase request cannot delay or prevent the book shelf from appearing.
- await loadFallback();
+function loadBooks(){
+ // The reader and fallback catalogue initialize immediately; remote JSON is optional.
+ loadFallback();
 }
 function openBook(id){var b=books.find(function(x){return x.id===id;});if(!b)return;if(location.hash!=='#read/'+encodeURIComponent(id))location.hash='read/'+encodeURIComponent(id);else showReader(b);}
 function route(){var m=location.hash.match(/^#read\/(.+)$/);if(m){var id=decodeURIComponent(m[1]),b=books.find(function(x){return x.id===id;});if(b)showReader(b);else showHome();}else showHome();}
