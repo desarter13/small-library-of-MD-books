@@ -33,14 +33,14 @@ def metadata_for(path):
     lines = [line.strip() for line in body.splitlines() if line.strip()]
     title = clean(meta.get("title"))
     author = clean(meta.get("author"))
+    bold = [clean(re.sub(r"^\*\*(.*?)\*\*$", r"\1", x)) for x in lines[:12] if re.match(r"^\*\*.+\*\*$", x)]
+    if not author:
+        author = bold[0] if bold else "Автор не указан"
+    if not title and len(bold) > 1:
+        title = bold[1]
     if not title:
         heading = next((re.sub(r"^#{1,2}\s*", "", x) for x in lines if re.match(r"^#{1,2}\s+", x)), None)
         title = clean(heading) or re.sub(r"[_-]+", " ", path.stem).strip()
-    if not author:
-        bold = [clean(re.sub(r"^\*\*(.*?)\*\*$", r"\1", x)) for x in lines[:12] if re.match(r"^\*\*.+\*\*$", x)]
-        author = bold[0] if bold else "Автор не указан"
-        if bold and title == re.sub(r"[_-]+", " ", path.stem).strip() and len(bold) > 1:
-            title = bold[1]
     year = meta.get("year")
     if year is None:
         match = re.search(r"\b(1[5-9]\d{2}|20\d{2})\b", "\n".join(lines[:30]))
