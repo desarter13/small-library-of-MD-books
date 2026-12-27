@@ -33,6 +33,8 @@ async function loadBooks(){
   finally{clearTimeout(timeout);}
   if(!response.ok)throw new Error('Supabase returned '+response.status);
   var data=await response.json();if(!Array.isArray(data))throw new Error('Invalid catalog response');
+  // An empty remote catalog must not hide books already committed to GitHub.
+  if(data.length===0)throw new Error('Supabase catalog is empty');
   books=data;document.getElementById('catalog-status').textContent='Каталог синхронизирован с Supabase.';render();route();
  }catch(e){console.warn('Supabase catalog unavailable; using GitHub catalog.',e);await loadFallback();document.getElementById('catalog-status').textContent='Supabase пока недоступен — показан резервный каталог из GitHub.';}
 }
