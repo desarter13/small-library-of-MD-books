@@ -69,12 +69,10 @@ def main():
     if not SUPABASE_URL or not SUPABASE_KEY:
         print("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY", file=sys.stderr)
         return 2
-    paths = []
-    for path in ROOT.rglob("*.md"):
-        rel = path.relative_to(ROOT)
-        if any(part in EXCLUDED_DIRS for part in rel.parts) or path.name.upper() in {name.upper() for name in EXCLUDED_FILES}:
-            continue
-        paths.append(path)
+    # Only files inside books/ are treated as books. Site documentation stays out of the catalogue.
+    books_dir = ROOT / "books"
+    paths = sorted(books_dir.rglob("*.md")) if books_dir.exists() else []
+    paths = [path for path in paths if not any(part in EXCLUDED_DIRS for part in path.relative_to(ROOT).parts)]
     books = [metadata_for(path) for path in sorted(paths)]
     if not books:
         print("No Markdown books found.")
