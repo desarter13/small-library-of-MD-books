@@ -72,7 +72,7 @@ def main():
     paths = []
     for path in ROOT.rglob("*.md"):
         rel = path.relative_to(ROOT)
-        if any(part in EXCLUDED_DIRS for part in rel.parts) or path.name.upper() in EXCLUDED_FILES:
+        if any(part in EXCLUDED_DIRS for part in rel.parts) or path.name.upper() in {name.upper() for name in EXCLUDED_FILES}:
             continue
         paths.append(path)
     books = [metadata_for(path) for path in sorted(paths)]
