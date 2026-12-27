@@ -22,5 +22,50 @@
     "file_path": "books/Введение в библейскую экзегетику (1).md",
     "is_published": true,
     "sort_order": 20
+  },
+  {
+    "id": "chto-na-samom-dele-skazal-apostol",
+    "title": "Что на самом деле сказал апостол Павел",
+    "author": "Н. Т. Райт",
+    "description": "Книга о роли апостола Павла в становлении раннего христианства.",
+    "language": "ru",
+    "category": "Библеистика",
+    "file_path": "books/chto-na-samom-dele-skazal-apostol/book.md",
+    "is_published": true,
+    "sort_order": 30
+  },
+  {
+    "id": "iisus-i-pobeda-boga",
+    "title": "Иисус и победа Бога",
+    "author": "Н. Т. Райт",
+    "description": "Исследование исторического Иисуса, Его миссии и провозвестия Царства Божьего.",
+    "language": "ru",
+    "category": "Библеистика",
+    "file_path": "books/iisus-i-pobeda-boga/book.md",
+    "is_published": true,
+    "sort_order": 40
+  },
+  {
+    "id": "novyy-zavet-i-narod-bozhiy",
+    "title": "Новый Завет и народ Божий",
+    "author": "Н. Т. Райт",
+    "description": "Исследование исторического, общественного и богословского контекста Нового Завета и палестинского иудаизма.",
+    "language": "ru",
+    "category": "Библеистика",
+    "file_path": "books/novyy-zavet-i-narod-bozhiy/book.md",
+    "is_published": true,
+    "sort_order": 50
+  },
+  {
+    "id": "sovremennyy-bibleyskiy-perevod",
+    "title": "Современный библейский перевод: теория и методология",
+    "author": "Андрей Десницкий",
+    "year": 2015,
+    "description": "Исследование теории и методологии современного библейского перевода.",
+    "language": "ru",
+    "category": "Библеистика",
+    "file_path": "books/Современный библейский перевод теория и методология/book.md",
+    "is_published": true,
+    "sort_order": 60
   }
 ]
