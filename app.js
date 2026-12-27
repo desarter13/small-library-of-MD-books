@@ -14,7 +14,7 @@ function render(){
  if(!filtered.length){grid.innerHTML='';return;}
  grid.innerHTML=filtered.map(function(b){
   var title=esc(b.title),author=esc(b.author||'Автор не указан'),desc=esc(b.description||'Текст для вдумчивого чтения.'),category=esc(b.category||'Книга'),year=b.year?' · '+esc(b.year):'',url=esc(urlFor(b)),id=esc(b.id);
-  return'<article class="book-card"><div class="cover-area"><div class="cover-book"><div class="cover-kicker">ПОЛКА · КОЛЛЕКЦИЯ</div><div class="cover-title">'+title+'</div><div class="cover-author">'+author+'</div></div></div><div class="book-card-body"><div class="book-category">'+category+year+'</div><h3>'+title+'</h3><p class="book-author">'+author+'</p><p class="book-description">'+desc+'</p><div class="book-card-actions"><a class="read-button" href="?book='+encodeURIComponent(b.id)+'">Читать книгу →</a><a class="download-link" href="'+url+'" download>Скачать .md ↓</a></div></div></article>';
+  return'<article class="book-card"><div class="cover-area"><div class="cover-book"><div class="cover-kicker">ПОЛКА · КОЛЛЕКЦИЯ</div><div class="cover-title">'+title+'</div><div class="cover-author">'+author+'</div></div></div><div class="book-card-body"><div class="book-category">'+category+year+'</div><h3>'+title+'</h3><p class="book-author">'+author+'</p><p class="book-description">'+desc+'</p><div class="book-card-actions"><a class="read-button" href="'+esc(location.pathname+'?book='+encodeURIComponent(b.id))+'" data-open-book="'+id+'">Читать книгу →</a><a class="download-link" href="'+url+'" download>Скачать .md ↓</a></div></div></article>';
  }).join('');
 }
 function loadFallback(){
@@ -55,7 +55,7 @@ function loadBooks(){
  // The reader and fallback catalogue initialize immediately; remote JSON is optional.
  loadFallback();
 }
-function openBook(id){var b=books.find(function(x){return x.id===id;});if(!b)return;var u=new URL(location.href);u.searchParams.set('book',id);u.hash='';if(location.search!==u.search||location.hash)location.href=u.href;else showReader(b);}
+function openBook(id){var b=books.find(function(x){return x.id===id;});if(!b)return;var u=new URL(location.href);u.search='';u.searchParams.set('book',id);u.hash='';history.pushState({book:id},'',u.href);showReader(b);}
 function route(){var params=new URLSearchParams(location.search),id=params.get('book'),m=location.hash.match(/^#read\/(.+)$/);if(!id&&m){try{id=decodeURIComponent(m[1]);}catch(ignore){id=null;}}if(id){var b=books.find(function(x){return x.id===id;});if(b)showReader(b);else showHome();}else showHome();}
 function showHome(){activeBook=null;home.hidden=false;reader.hidden=true;document.body.classList.remove('reader-dark');document.title='Полка — небольшая библиотека';window.scrollTo(0,0);}
 async function showReader(book){
@@ -101,10 +101,11 @@ function updateProgress(){
  document.querySelectorAll('#reader-toc a').forEach(function(a){a.classList.toggle('active',!!current&&a.hash==='#'+current);});
 }
 document.addEventListener('click',function(e){var b=e.target.closest('[data-open-book]');if(!b)return;e.preventDefault();openBook(b.getAttribute('data-open-book'));});
+window.addEventListener('popstate',route);
 search.addEventListener('input',render);
 document.getElementById('clear-search').addEventListener('click',function(){search.value='';render();search.focus();});
-document.getElementById('back-to-library').addEventListener('click',function(){location.href=location.pathname+location.search.replace(/([?&])book=[^&]*(&?)/,'$1').replace(/[?&]$/,'');});
-document.getElementById('reader-back-bottom').addEventListener('click',function(){location.hash='';});
+document.getElementById('back-to-library').addEventListener('click',function(){var u=new URL(location.href);u.searchParams.delete('book');u.hash='catalog';history.pushState({},'',u.href);showHome();});
+document.getElementById('reader-back-bottom').addEventListener('click',function(){var u=new URL(location.href);u.searchParams.delete('book');u.hash='catalog';history.pushState({},'',u.href);showHome();});
 document.getElementById('font-smaller').addEventListener('click',function(){fontSize=Math.max(14,fontSize-1);applySettings();});
 document.getElementById('font-larger').addEventListener('click',function(){fontSize=Math.min(26,fontSize+1);applySettings();});
 document.getElementById('width-toggle').addEventListener('click',function(){wide=!wide;applySettings();});
