@@ -14,7 +14,7 @@ function render(){
  if(!filtered.length){grid.innerHTML='';return;}
  grid.innerHTML=filtered.map(function(b){
   var title=esc(b.title),author=esc(b.author||'Автор не указан'),desc=esc(b.description||'Текст для вдумчивого чтения.'),category=esc(b.category||'Книга'),year=b.year?' · '+esc(b.year):'',url=esc(urlFor(b)),id=esc(b.id);
-  return'<article class="book-card"><div class="cover-area"><div class="cover-book"><div class="cover-kicker">ПОЛКА · КОЛЛЕКЦИЯ</div><div class="cover-title">'+title+'</div><div class="cover-author">'+author+'</div></div></div><div class="book-card-body"><div class="book-category">'+category+year+'</div><h3>'+title+'</h3><p class="book-author">'+author+'</p><p class="book-description">'+desc+'</p><div class="book-card-actions"><button class="read-button" type="button" data-open-book="'+id+'">Читать книгу →</button><a class="download-link" href="'+url+'" download>Скачать .md ↓</a></div></div></article>';
+  return'<article class="book-card"><div class="cover-area"><div class="cover-book"><div class="cover-kicker">ПОЛКА · КОЛЛЕКЦИЯ</div><div class="cover-title">'+title+'</div><div class="cover-author">'+author+'</div></div></div><div class="book-card-body"><div class="book-category">'+category+year+'</div><h3>'+title+'</h3><p class="book-author">'+author+'</p><p class="book-description">'+desc+'</p><div class="book-card-actions"><a class="read-button" href="#read/'+encodeURIComponent(b.id)+'">Читать книгу →</a><a class="download-link" href="'+url+'" download>Скачать .md ↓</a></div></div></article>';
  }).join('');
 }
 async function loadFallback(){
