@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f2ec"><meta name="description" content="Небольшая библиотека книг в формате Markdown. Читайте онлайн и скачивайте оригинальные файлы.">
+<title>Полка — небольшая библиотека</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script src="./config.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="#" aria-label="Полка — на главную"><span class="brand-mark">п.</span><span class="brand-name">полка<span class="brand-dot">.</span></span></a>
+<div class="header-note">небольшая библиотека для вдумчивого чтения</div>
+<a class="header-link" href="https://github.com/desarter13/small-library-of-MD-books" target="_blank" rel="noreferrer">Исходники <span>↗</span></a>
+</header>
+<main id="home-view">
+<section class="hero">
+<div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span> ЧИТАТЬ · ДУМАТЬ · СОХРАНЯТЬ</div>
+<h1>Хорошие книги<br><em>стоят рядом.</em></h1>
+<p class="hero-description">Место для книг, к которым хочется возвращаться. Читайте прямо в браузере или забирайте оригинал себе.</p>
+<a class="hero-cta" href="#catalog">Перейти к книгам <span>↓</span></a></div>
+<div class="hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-book book-back"></div>
+<div class="art-book book-front"><div class="book-small-label">БИБЛИОТЕКА · 001</div><div class="book-art-title">мысль<br>обретает<br><i>форму.</i></div><div class="book-art-rule"></div><div class="book-art-bottom">КНИГИ ДЛЯ ВНИМАТЕЛЬНОГО ЧТЕНИЯ</div></div><div class="art-caption">01 / READ SLOWLY</div></div>
+<div class="hero-footnote"><span>01</span> КНИГИ В ФОРМАТЕ MARKDOWN</div>
+</section>
+<section id="catalog" class="catalog-section">
+<div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> КОЛЛЕКЦИЯ</div><h2>Книжная полка<span class="heading-period">.</span></h2></div><p class="section-intro">Небольшая коллекция текстов<br>для изучения и размышления.</p></div>
+<div class="catalog-tools"><label class="search-box"><span class="search-icon">⌕</span><input id="search-input" type="search" placeholder="Название или автор" autocomplete="off" aria-label="Поиск по книгам"><span class="search-shortcut">ПОИСК</span></label><div class="catalog-count"><span id="book-count">—</span> <span id="book-count-label">книг</span></div></div>
+<div id="catalog-status" class="catalog-status" role="status" aria-live="polite"></div>
+<div id="book-grid" class="book-grid" aria-live="polite"><div class="loading-card"><span class="loader"></span> Загружаем библиотеку…</div></div>
+<div id="empty-state" class="empty-state" hidden><span class="empty-icon">⌕</span><h3>Ничего не нашлось</h3><p>Попробуйте изменить поисковый запрос.</p><button id="clear-search" class="text-button" type="button">Сбросить поиск</button></div>
+</section>
+<section class="library-note"><div class="note-symbol">✳</div><div><strong>Библиотека растёт постепенно.</strong><p>Каждая книга хранится в исходном Markdown-формате. Это простой текстовый формат, который удобно читать, архивировать и использовать в заметках.</p></div></section>
+</main>
+<main id="reader-view" class="reader-view" hidden>
+<div class="reader-progress" aria-hidden="true"><span id="reader-progress-fill"></span></div>
+<div class="reader-toolbar"><button id="back-to-library" class="back-button" type="button"><span>←</span> Библиотека</button>
+<div class="reader-tools"><button id="font-smaller" class="tool-button" type="button" aria-label="Уменьшить шрифт">A−</button><button id="font-larger" class="tool-button" type="button" aria-label="Увеличить шрифт">A+</button><button id="width-toggle" class="tool-button tool-wide" type="button" aria-pressed="false">Ширина текста</button><button id="theme-toggle" class="tool-button" type="button" aria-label="Переключить тему">◐</button><a id="reader-download" class="download-button" href="#" download>Скачать <span>↓</span></a></div></div>
+<div class="reader-heading"><div class="eyebrow"><span class="eyebrow-line"></span> СЕЙЧАС ЧИТАЕТЕ</div><h1 id="reader-title">Книга</h1><div id="reader-byline" class="reader-byline"></div></div>
+<div class="reader-layout"><aside class="reader-sidebar"><div class="sidebar-label">СОДЕРЖАНИЕ</div><nav id="reader-toc" aria-label="Содержание книги"></nav></aside><article id="reader-content" class="reader-content" tabindex="-1"><div class="loading-card"><span class="loader"></span> Открываем книгу…</div></article></div>
+<div class="reader-bottom"><button id="reader-back-bottom" class="back-button" type="button">← Вернуться к библиотеке</button><span>КОНЕЦ ТЕКСТА</span></div>
+</main>
+<footer class="site-footer"><a class="footer-brand" href="#">полка.</a><span>Книги в открытом формате · Сделано для чтения</span><a href="https://github.com/desarter13/small-library-of-MD-books" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+</body></html>
