@@ -32,6 +32,8 @@ def metadata_for(path):
     meta, body = parse_frontmatter(raw)
     lines = [line.strip() for line in body.splitlines() if line.strip()]
     title = clean(meta.get("title"))
+    # OCR book packages use book.md; their containing folder identifies the book.
+    book_name = path.parent.name if path.stem.lower() == "book" else path.stem
     author = clean(meta.get("author"))
     bold = [clean(re.sub(r"^\*\*(.*?)\*\*$", r"\1", x)) for x in lines[:12] if re.match(r"^\*\*.+\*\*$", x)]
     if not author:
@@ -40,7 +42,7 @@ def metadata_for(path):
         title = bold[1]
     if not title:
         heading = next((re.sub(r"^#{1,2}\s*", "", x) for x in lines if re.match(r"^#{1,2}\s+", x)), None)
-        title = clean(heading) or re.sub(r"[_-]+", " ", path.stem).strip()
+        title = clean(heading) or re.sub(r"[_-]+", " ", book_name).strip()
     year = meta.get("year")
     if year is None:
         match = re.search(r"\b(1[5-9]\d{2}|20\d{2})\b", "\n".join(lines[:30]))
@@ -53,7 +55,7 @@ def metadata_for(path):
                 description = clean(line)[:320]
                 break
     return {
-        "id": clean(meta.get("id")) or slugify(path.stem),
+        "id": clean(meta.get("id")) or slugify(book_name),
         "title": title,
         "author": author,
         "description": description or "Текст для вдумчивого чтения.",
