@@ -87,6 +87,14 @@ def main():
     try:
         with urlopen(request, timeout=30) as response:
             result = response.read().decode("utf-8")
+            # Hide the README row created by an earlier buggy sync.
+            hide_readme = Request(SUPABASE_URL + "/rest/v1/books?id=eq.readme",
+                data=json.dumps({"is_published": False}).encode("utf-8"), method="PATCH", headers={
+                    "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY,
+                    "Content-Type": "application/json", "Prefer": "return=minimal"
+                })
+            with urlopen(hide_readme, timeout=30):
+                pass
             print("Supabase catalogue sync completed.")
             for book in books: print(" - " + book["title"] + " [" + book["file_path"] + "]")
             print("Rows returned:", len(json.loads(result)) if result else 0)
