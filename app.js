@@ -18,9 +18,27 @@ function render(){
  }).join('');
 }
 async function loadFallback(){
- try{var r=await fetch('./data/books.json',{cache:'no-store'});if(!r.ok)throw new Error('catalog unavailable');books=await r.json();}
- catch(e){books=[{id:'domashnyaya-tserkov',title:'Домашняя церковь, исполняющая волю Бога',author:'Чхе Ён Ги',year:2010,description:'Книга о библейских основаниях домашней церкви, её жизни, служении и ученичестве.',category:'Экклесиология',file_path:'Домашняя_церковь_исполняющая_волю_Бога.md'}];}
- document.getElementById('catalog-status').textContent='Каталог загружен из файлов GitHub.';
+ var fallbackBooks=[
+  {id:'domashnyaya-tserkov',title:'Домашняя церковь, исполняющая волю Бога',author:'Чхе Ён Ги',year:2010,description:'Книга о библейских основаниях домашней церкви, её жизни, служении и ученичестве.',category:'Экклесиология',file_path:'books/domashnyaya-tserkov/book.md'},
+  {id:'vvedenie-v-biblejskuyu-ekzegetiku',title:'Введение в библейскую экзегетику',author:'Андрей Десницкий',year:2011,description:'Введение в методы и принципы библейской экзегетики.',category:'Библеистика',file_path:'books/vvedenie-v-biblejskuyu-ekzegetiku/book.md'},
+  {id:'chto-na-samom-dele-skazal-apostol',title:'Что на самом деле сказал апостол Павел',author:'Н. Т. Райт',description:'Книга о роли апостола Павла в становлении раннего христианства.',category:'Библеистика',file_path:'books/chto-na-samom-dele-skazal-apostol/book.md'},
+  {id:'iisus-i-pobeda-boga',title:'Иисус и победа Бога',author:'Н. Т. Райт',description:'Исследование исторического Иисуса, Его миссии и провозвестия Царства Божьего.',category:'Библеистика',file_path:'books/iisus-i-pobeda-boga/book.md'},
+  {id:'novyy-zavet-i-narod-bozhiy',title:'Новый Завет и народ Божий',author:'Н. Т. Райт',description:'Исследование исторического, общественного и богословского контекста Нового Завета и палестинского иудаизма.',category:'Библеистика',file_path:'books/novyy-zavet-i-narod-bozhiy/book.md'},
+  {id:'sovremennyy-bibleyskiy-perevod',title:'Современный библейский перевод: теория и методология',author:'Андрей Десницкий',year:2015,description:'Исследование теории и методологии современного библейского перевода.',category:'Библеистика',file_path:'books/Современный библейский перевод теория и методология/book.md'}
+ ];
+ try{
+  var response=await fetch(new URL('data/books.json',document.baseURI).href,{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  var loaded=await response.json();
+  if(!Array.isArray(loaded)||!loaded.length)throw new Error('Каталог пуст');
+  books=loaded.filter(function(b){return b&&b.id&&b.title&&b.file_path&&b.is_published!==false;});
+  if(!books.length)throw new Error('В каталоге нет опубликованных книг');
+  document.getElementById('catalog-status').textContent='Каталог загружен.';
+ }catch(e){
+  books=fallbackBooks;
+  document.getElementById('catalog-status').textContent='Резервный каталог: '+fallbackBooks.length+' книг. Основной каталог временно недоступен.';
+  console.error('Не удалось загрузить data/books.json:',e);
+ }
  render();route();
 }
 async function loadBooks(){
