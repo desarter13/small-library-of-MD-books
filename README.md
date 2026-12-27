@@ -38,3 +38,35 @@
 
 Запустите любой статический HTTP-сервер из корня проекта. Например: python -m http.server 8000
 Затем откройте http://localhost:8000.
+
+
+## Automatic book catalogue sync
+
+When a new or changed Markdown file is pushed to main, GitHub Actions scans Markdown files and synchronizes their metadata to public.books in Supabase. The website reads its live catalogue from Supabase, so manually editing data/books.json is no longer required (that file remains a fallback if Supabase is unavailable).
+
+### One-time secret setup
+
+1. In Supabase Dashboard, open Project Settings → API Keys and copy the service_role secret key.
+2. In GitHub, open Settings → Secrets and variables → Actions → New repository secret.
+3. Name the secret SUPABASE_SERVICE_ROLE_KEY and paste the service_role key as its value.
+4. Never put this secret in config.js, Markdown files, or any public repository file.
+5. Run Actions → Sync Markdown books to Supabase → Run workflow once to sync the existing collection.
+
+### Optional book metadata
+
+A Markdown file can simply be added to the repository. The script attempts to infer title, author, and year from its opening lines. For precise metadata, add YAML front matter:
+
+~~~yaml
+---
+title: Book title
+author: Author name
+year: 2024
+language: ru
+category: Theology
+description: A short description.
+published: true
+sort_order: 20
+---
+~~~
+
+Files README.md, CHANGELOG.md, CONTRIBUTING.md, LICENSE.md and Markdown files under .github/ or supabase/ are excluded. Existing books are updated by their stable id; new files are inserted automatically.
