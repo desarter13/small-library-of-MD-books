@@ -7,8 +7,20 @@
     "description": "Книга о библейских основаниях домашней церкви, её жизни, служении и ученичестве.",
     "language": "ru",
     "category": "Экклесиология",
-    "file_path": "Домашняя_церковь_исполняющая_волю_Бога.md",
+    "file_path": "books/Домашняя_церковь_исполняющая_волю_Бога.md",
     "is_published": true,
     "sort_order": 10
+  },
+  {
+    "id": "vvedenie-v-biblejskuyu-ekzegetiku",
+    "title": "Введение в библейскую экзегетику",
+    "author": "Андрей Десницкий",
+    "year": 2011,
+    "description": "Введение в методы и принципы библейской экзегетики.",
+    "language": "ru",
+    "category": "Библеистика",
+    "file_path": "books/Введение в библейскую экзегетику (1).md",
+    "is_published": true,
+    "sort_order": 20
   }
 ]
