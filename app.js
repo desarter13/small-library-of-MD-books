@@ -24,19 +24,9 @@ async function loadFallback(){
  render();route();
 }
 async function loadBooks(){
- if(!config.SUPABASE_URL||!config.SUPABASE_PUBLISHABLE_KEY||config.SUPABASE_PUBLISHABLE_KEY==='YOUR_SUPABASE_PUBLISHABLE_KEY'){await loadFallback();return;}
- try{
-  var endpoint=config.SUPABASE_URL.replace(/\/$/,'')+'/rest/v1/books?select=id,title,author,description,year,language,category,file_path,is_published&is_published=eq.true&order=sort_order.asc,title.asc';
-  // Never let an unavailable Supabase request leave the catalogue in a permanent loading state.
-  var controller=new AbortController(),timeout=setTimeout(function(){controller.abort();},8000),response;
-  try{response=await fetch(endpoint,{headers:{apikey:config.SUPABASE_PUBLISHABLE_KEY,Accept:'application/json'},signal:controller.signal});}
-  finally{clearTimeout(timeout);}
-  if(!response.ok)throw new Error('Supabase returned '+response.status);
-  var data=await response.json();if(!Array.isArray(data))throw new Error('Invalid catalog response');
-  // An empty remote catalog must not hide books already committed to GitHub.
-  if(data.length===0)throw new Error('Supabase catalog is empty');
-  books=data;document.getElementById('catalog-status').textContent='Каталог синхронизирован с Supabase.';render();route();
- }catch(e){console.warn('Supabase catalog unavailable; using GitHub catalog.',e);await loadFallback();document.getElementById('catalog-status').textContent='Supabase пока недоступен — показан резервный каталог из GitHub.';}
+ // GitHub JSON is the canonical catalogue. Load it directly so a remote
+ // Supabase request cannot delay or prevent the book shelf from appearing.
+ await loadFallback();
 }
 function openBook(id){var b=books.find(function(x){return x.id===id;});if(!b)return;if(location.hash!=='#read/'+encodeURIComponent(id))location.hash='read/'+encodeURIComponent(id);else showReader(b);}
 function route(){var m=location.hash.match(/^#read\/(.+)$/);if(m){var id=decodeURIComponent(m[1]),b=books.find(function(x){return x.id===id;});if(b)showReader(b);else showHome();}else showHome();}
