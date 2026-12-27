@@ -48,7 +48,14 @@ async function showReader(book){
   var source=await response.text();if(!window.marked||!window.DOMPurify)throw new Error('Не удалось загрузить Markdown-библиотеку. Проверьте подключение к интернету.');
   source=source.replace(/^\uFEFF/,'').replace(/^#\s+\*\*Оглавление\*\*\s*\n[\s\S]*?(?=^#\s)/m,'');
   var html=window.marked.parse(source,{gfm:true,breaks:false}),content=document.getElementById('reader-content');
-  content.innerHTML=window.DOMPurify.sanitize(html);buildToc(content);applySettings();
+  content.innerHTML=window.DOMPurify.sanitize(html);
+  // Markdown image and link paths are relative to the source book file, not the website root.
+  content.querySelectorAll('img[src],a[href]').forEach(function(el){
+   var attr=el.tagName==='IMG'?'src':'href',value=el.getAttribute(attr);
+   if(!value||/^(?:[a-z][a-z0-9+.-]*:|\\/\\/|#)/i.test(value))return;
+   try{el.setAttribute(attr,new URL(value,urlFor(book)).href);}catch(ignore){}
+  });
+  buildToc(content);applySettings();
   var saved=Number(localStorage.getItem('polka-progress-'+book.id)||0);
   requestAnimationFrame(function(){window.scrollTo(0,Math.min(saved,document.documentElement.scrollHeight));updateProgress();});
  }catch(e){document.getElementById('reader-content').innerHTML='<div class="reader-error"><h2>Не удалось открыть книгу</h2><p>'+esc(e.message)+'</p><a href="'+esc(urlFor(book))+'">Открыть исходный файл</a></div>';}
